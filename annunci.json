@@ -1,0 +1,6 @@
+[
+{"id":"es1","esempio":true,"fonte":"Esempio","titolo":"Monolocale luminoso vicino metro","zona":"Niguarda","prezzo":640,"mq":32,"spese":60,"arredato":"Arredato","disponibilita":"1 marzo 2027","url":"https://www.immobiliare.it"},
+{"id":"es2","esempio":true,"fonte":"Esempio","titolo":"Monolocale ristrutturato","zona":"Lambrate","prezzo":690,"mq":28,"spese":null,"arredato":"Non arredato","disponibilita":"da verificare","url":"https://www.idealista.it"},
+{"id":"es3","esempio":true,"fonte":"Esempio","titolo":"Monolocale con balcone","zona":"Crescenzago","prezzo":600,"mq":30,"spese":45,"arredato":"Arredato","disponibilita":"28 febbraio 2027","url":"https://www.casa.it"},
+{"id":"es4","esempio":true,"fonte":"Esempio","titolo":"Fuori budget (non verrà mostrato)","zona":"Città Studi","prezzo":850,"mq":35,"spese":70,"arredato":"Arredato","disponibilita":"1 marzo 2027","url":"https://www.subito.it"}
+]
