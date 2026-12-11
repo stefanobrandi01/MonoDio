@@ -1,0 +1,11 @@
+{
+ "budget": 700,
+ "zone": ["Niguarda","Bicocca","Greco","Precotto","Turro","Gorla","Crescenzago","Cimiano","Lambrate","Città Studi","Argonne"],
+ "portali": [
+  {"fonte":"Immobiliare.it","url":"https://www.immobiliare.it/affitto-case/milano/?criterio=rilevanza&tipologia=monolocale&prezzoMassimo=700"},
+  {"fonte":"Idealista","url":"https://www.idealista.it/affitto-case/milano-milano/con-prezzo_700,monolocali/"},
+  {"fonte":"Casa.it","url":"https://www.casa.it/affitto/residenziale/milano/monolocale?priceMax=700"},
+  {"fonte":"Subito","url":"https://www.subito.it/annunci-lombardia/affitto/appartamenti/milano/milano/?ps=0&pe=700"}
+ ],
+ "telegram_canali": []
+}
