@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MonoDio</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MonoDio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--tx:#1c1c1e;--tx2:#6e6e73;--ac:#0a84ff;--ok:#30a14e;--no:#ff3b30;--sep:#e5e5ea}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f2f2f7;--tx2:#98989f;--sep:#2c2c2e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-top:env(safe-area-inset-top)}
+header{padding:12px 16px 4px}h1{margin:0;font-size:32px;letter-spacing:-.5px}
+.sub{color:var(--tx2);font-size:14px}
+main{padding:8px 16px calc(90px + env(safe-area-inset-bottom))}
+h3{margin:18px 4px 2px;font-size:15px;color:var(--tx2);text-transform:uppercase;letter-spacing:.4px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0001}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.price{font-size:22px;font-weight:700}.zone{font-weight:600}
+.meta{color:var(--tx2);font-size:14px;margin:3px 0}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin:0 4px 4px 0;background:var(--ac);color:#fff}
+.badge.w{background:#ff9f0a}.badge.s{background:var(--tx2)}.badge.g{background:var(--ok)}
+.tri{color:var(--no);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:10px 0;font-size:14px}
+.grid span{display:block;color:var(--tx2);font-size:12px}
+.warn{background:#ff3b3014;border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}
+.dup{background:#0a84ff14;border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}
+.desc{font-size:14px;color:var(--tx2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.desc.o{display:block}
+.row{display:flex;gap:8px;margin-top:8px}
+button,a.btn,select{flex:1;border:0;border-radius:10px;padding:10px 4px;font:600 14px -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ac);text-align:center;text-decoration:none}
+.row .main{background:var(--ac);color:#fff}
+button.on{background:var(--ok);color:#fff}
+.seg{display:flex;background:var(--sep);border-radius:10px;padding:2px;margin:8px 0}
+.seg button{background:none;color:var(--tx)}.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 2px #0002}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{flex:none;padding:7px 11px;background:var(--card)}
+.chips button.on{background:var(--ac);color:#fff}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--sep);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border-radius:0;color:var(--tx2);padding:10px 0 8px;font-size:11px}
+nav button.act{color:var(--ac)}nav b{display:block;font-size:20px;font-weight:400}
+.empty{text-align:center;color:var(--tx2);margin-top:60px}
+input,textarea{width:100%;font:16px -apple-system,system-ui,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--sep);background:var(--bg);color:var(--tx);margin:4px 0}
+select{background:var(--card);flex:none;width:100%;padding:10px}
+label{font-size:13px;color:var(--tx2)}
+</style></head><body>
+<header><h1>MonoDio</h1><div class="sub" id="sub"></div></header>
+<main id="v"></main><nav id="nav"></nav>
+<script>
+const ZONE0=["Niguarda","Bicocca","Greco","Precotto","Turro","Gorla","Crescenzago","Cimiano","Lambrate","Città Studi","Argonne"];
+const FP=["Idealista","Immobiliare.it","Casa.it","Subito"],FS=["Telegram","WhatsApp","Facebook"],K="monodio.v1";
+const D={st:{},seen:{},known:null,manual:[],max:700,zone:ZONE0.slice(),zl:ZONE0.slice(),links:[],sort:"recenti",cat:"portali",src:"Tutte",sub:"hidden"};
+let S=Object.assign({},D,JSON.parse(localStorage.getItem(K)||"{}"));
+S.zl=[...new Set([...S.zl,...S.zone])];
+let A=[],tab="ann",ex={};
+const $=i=>document.getElementById(i),save=()=>localStorage.setItem(K,JSON.stringify(S));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key=a=>a.id||(a.url||"").split("?")[0].replace(/\/$/,"").toLowerCase()||[a.zona,a.prezzo,a.mq].join("|");
+const tot=a=>(a.prezzo||0)+(a.spese_incluse?0:(a.spese||0));
+const dt=d=>d?new Date(d).toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"}):"non indicata";
+function ago(i){if(!i)return"";const m=(Date.now()-new Date(i))/6e4;if(m<60)return Math.max(1,~~m)+" min fa";if(m<1440)return~~(m/60)+" h fa";return~~(m/1440)+" giorni fa"}
+function dups(a){return[...new Set(A.filter(b=>b!==a&&b.fonte!==a.fonte&&b.zona&&b.zona===a.zona&&a.prezzo&&b.prezzo&&Math.abs(a.prezzo-b.prezzo)<=20&&(a.mq&&b.mq?Math.abs(a.mq-b.mq)<=2:true)&&(!a.indirizzo||!b.indirizzo||a.indirizzo.toLowerCase()===b.indirizzo.toLowerCase())).map(b=>b.fonte))]}
+function flags(a){const f=[],p=a.prezzo||0;
+ if(p&&p<450)f.push("Prezzo molto basso: possibile truffa");
+ if(a.cauzione&&p&&a.cauzione>3*p)f.push("Cauzione alta ("+(a.cauzione/p).toFixed(1)+" mensilità)");
+ if(a.spese==null)f.push("Spese non indicate");else if(a.spese>120)f.push("Spese condominiali alte");
+ if(!a.disponibile_dal)f.push("Disponibilità non indicata");else if(a.disponibile_dal>"2027-03-01")f.push("Disponibile dopo il 1 marzo 2027");
+ if(a.metro&&a.metro.min>15)f.push("Metro lontana (oltre 15 min)");
+ if(/caparra prima|western union|anticipo|senza visita|bonifico anticipato/i.test(a.descrizione||""))f.push("Richiesta sospetta nella descrizione");
+ return f.concat(a.anomalie||[])}
+async function load(){
+ let d=[];try{d=await(await fetch("annunci.json?"+Date.now())).json()}catch(e){}
+ const m=new Map();[...d,...S.manual].forEach(a=>{const k=key(a);if(!m.has(k))m.set(k,{...a,_k:k})});
+ A=[...m.values()];
+ A.forEach((a,i)=>{a._i=i;a._c=FS.includes(a.fonte)?"social":"portali";a._t=tot(a)});
+ A.forEach(a=>{a._d=dups(a);a._f=flags(a)});
+ checkNew();render()}
+const gone=a=>a.stato==="non_disponibile"||S.st[a._k]==="gone";
+const ok=a=>S.st[a._k]!=="hidden"&&!gone(a)&&a._t<=S.max&&(!a.zona||S.zone.some(z=>z.toLowerCase()===a.zona.toLowerCase()));
+function list(){let l;
+ if(tab==="pref")l=A.filter(a=>S.st[a._k]==="fav"&&S.st[a._k]!=="hidden");
+ else if(tab==="scart")l=A.filter(a=>S.sub==="hidden"?S.st[a._k]==="hidden":gone(a)&&S.st[a._k]!=="hidden");
+ else l=A.filter(a=>ok(a)&&a._c===S.cat&&(S.src==="Tutte"||a.fonte===S.src));
+ return l.sort(S.sort==="prezzo"?(x,y)=>(x._t||1e9)-(y._t||1e9):(x,y)=>(y.pubblicato||"").localeCompare(x.pubblicato||""))}
+function card(a){const k=a._k,s=S.st[k],n=!S.seen[k],m=a.metro?esc(a.metro.n)+" · "+a.metro.min+" min a piedi":"non indicata";
+ const sp=a.spese_note||(a.spese==null?"non indicate":a.spese+" € ("+(a.spese_incluse?"incluse":"escluse")+")");
+ const det=[["Spese",sp],["Disponibile dal",dt(a.disponibile_dal)],["Cauzione",a.cauzione?a.cauzione+" €":"non indicata"],["Metro più vicina",m]];
+ return `<div class="card"><div>${n?'<span class="badge">NUOVO</span>':""}${s==="contacted"?'<span class="badge g">CONTATTATO</span>':""}${a.esempio?'<span class="badge w">ESEMPIO</span>':""}<span class="badge s">${esc(a.fonte)}</span></div>
+ <div class="top"><span class="zone">${a._f.length?'<span class="tri">▲</span> ':""}${esc(a.zona||"Zona da verificare")}</span><span class="price">${a._t?a._t+" €":"—"}</span></div>
+ <div class="meta">${a.mq?a.mq+" m²":"m² da verificare"}${a.spese_incluse||!a.spese?"":" · "+a.prezzo+" € + "+a.spese+" € spese"} · ${esc(a.arredato||"")}${a.pubblicato?" · "+ago(a.pubblicato):""}</div>
+ <div class="grid">${det.map(x=>`<div><span>${x[0]}</span>${x[1]}</div>`).join("")}</div>
+ ${a._f.length?'<div class="warn">'+a._f.map(x=>'<div><span class="tri">▲</span> '+esc(x)+"</div>").join("")+"</div>":""}
+ ${a._d.length?'<div class="dup">🔁 Stesso appartamento anche su: '+a._d.map(esc).join(", ")+"</div>":""}
+ <div class="desc ${ex[k]?"o":""}" onclick="ex[A[${a._i}]._k]=!ex[A[${a._i}]._k];render()">${esc(a.descrizione||"Descrizione non ancora disponibile.")}</div>
+ <div class="row"><a class="btn main" href="${esc(a.url)}" target="_blank" rel="noopener" onclick="mark(${a._i},null)">Apri annuncio</a><button class="${s==="fav"?"on":""}" onclick="mark(${a._i},'fav')">★</button></div>
+ <div class="row"><button onclick="mark(${a._i},'contacted')">Contattato</button><button onclick="mark(${a._i},'gone')">${s==="gone"?"Ripristina":"Non disponibile"}</button><button style="color:var(--no)" onclick="mark(${a._i},'hidden')">${s==="hidden"?"Ripristina":"Scarta"}</button></div></div>`}
+function mark(i,v){const k=A[i]._k;S.seen[k]=1;if(v)S.st[k]=S.st[k]===v?null:v;save();if(v)render()}
+function seg(opts,cur,fn){return'<div class="seg">'+opts.map(o=>`<button class="${cur===o[0]?"on":""}" onclick="${fn}('${o[0]}')">${o[1]}</button>`).join("")+"</div>"}
+const setTab=t=>{tab=t;render()},setCat=c=>{S.cat=c;S.src="Tutte";save();render()},setSrc=c=>{S.src=c;save();render()},setSub=c=>{S.sub=c;save();render()},setSort=c=>{S.sort=c;save();render()};
+function render(){
+ $("nav").innerHTML=[["ann","🏠","Annunci"],["pref","★","Preferiti"],["scart","🗂","Scartati"],["imp","⚙︎","Impostazioni"]].map(t=>`<button class="${tab===t[0]?"act":""}" onclick="setTab('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join("");
+ const nn=A.filter(a=>ok(a)&&!S.seen[a._k]).length;
+ $("sub").textContent=`Monolocali Milano · max ${S.max} € · ${nn} nuovi`;
+ const v=$("v");if(tab==="imp")return settings(v);
+ let h="";
+ if(tab==="ann"){const src=S.cat==="portali"?FP:FS;
+  h+=seg([["portali","Portali"],["social","Social"]],S.cat,"setCat");
+  h+='<div class="chips">'+["Tutte",...src].map(s=>`<button class="${S.src===s?"on":""}" onclick="setSrc('${s}')">${s}</button>`).join("")+"</div>"}
+ if(tab==="scart")h+=seg([["hidden","Scartati"],["gone","Non più disponibili"]],S.sub,"setSub");
+ if(tab!=="scart")h+=seg([["recenti","Più recenti"],["prezzo","Meno costosi"]],S.sort,"setSort");
+ const l=list();
+ if(!l.length)h+='<div class="empty">Nessun annuncio qui.</div>';
+ else{const g={};l.forEach(a=>(g[a.fonte]=g[a.fonte]||[]).push(a));
+  Object.keys(g).forEach(f=>{h+=`<h3>${esc(f)} · ${g[f].length}</h3>`+g[f].map(card).join("")})}
+ v.innerHTML=h}
+function checkNew(){const ids=A.filter(ok).map(a=>a._k);
+ if(S.known){const n=ids.filter(i=>!S.known.includes(i));if(n.length)notify("MonoDio",n.length+(n.length>1?" nuovi annunci":" nuovo annuncio"))}
+ S.known=[...new Set([...(S.known||[]),...ids])];save()}
+async function notify(t,b){if(!("Notification"in window)||Notification.permission!=="granted")return;try{(await navigator.serviceWorker.ready).showNotification(t,{body:b,icon:"icon-192.png"})}catch(e){}}
+async function askN(){if(!("Notification"in window))return alert("Su iPhone installa prima MonoDio dalla schermata Home (Safari → Condividi → Aggiungi alla schermata Home) e riaprilo da lì.");await Notification.requestPermission();render();notify("MonoDio","Notifiche attive ✓")}
+function settings(v){
+ const np="Notification"in window?Notification.permission:"non disponibile";
+ v.innerHTML=`<div class="card"><label>Budget massimo (€/mese, spese incluse)</label><input type="number" value="${S.max}" onchange="S.max=+this.value;save();render()">
+ <label>Zone di ricerca (tocca per attivare/disattivare)</label><div class="chips">${S.zl.map((z,i)=>`<button class="${S.zone.includes(z)?"on":""}" onclick="tz(${i})">${esc(z)}</button>`).join("")}</div>
+ <div class="row"><input id="nz" placeholder="Nuova zona (es. Affori)"><button class="main" style="flex:none;padding:10px 14px" onclick="az()">Aggiungi</button></div>
+ <div class="row"><button onclick="S.zl=ZONE0.slice();S.zone=ZONE0.slice();save();render()">Ripristina zone iniziali</button></div></div>
+ <div class="card"><b>Notifiche</b><div class="meta">Stato: ${np==="granted"?"attive ✓":np==="denied"?"bloccate (riattivale da Impostazioni di iOS)":"non attive"}</div>
+ <div class="meta">Funzionano solo con l'app installata nella Home. Per ricevere avvisi con l'app chiusa serve la Fase 2 (Telegram).</div>
+ <div class="row"><button class="main" onclick="askN()">Attiva notifiche</button><button onclick="notify('MonoDio','Notifica di prova')">Prova</button></div></div>
+ <div class="card"><b>Gruppi e canali social</b><div class="meta">Salva solo i link (nessuna password). Telegram, WhatsApp e Facebook restano separati dai portali.</div>
+ ${S.links.map((l,i)=>`<div class="row"><a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.tipo)} · ${esc(l.nome)}</a><button style="flex:none;width:44px;color:var(--no)" onclick="S.links.splice(${i},1);save();render()">×</button></div>`).join("")}
+ <select id="lt">${FS.map(f=>`<option>${f}</option>`).join("")}</select><input id="ln" placeholder="Nome (es. Affitti Milano Nord)"><input id="lu" placeholder="Link del gruppo o canale">
+ <div class="row"><button class="main" onclick="al()">Salva link</button></div></div>
+ <div class="card"><b>Aggiungi annuncio a mano</b><div class="meta">Per quelli trovati in gruppi Facebook, WhatsApp, Telegram o altri siti.</div>
+ <select id="mf">${[...FS,...FP].map(f=>`<option>${f}</option>`).join("")}</select>
+ <input id="mu" placeholder="Link dell'annuncio"><input id="mp" type="number" placeholder="Affitto €"><input id="mz" placeholder="Zona"><textarea id="md" rows="3" placeholder="Descrizione / note"></textarea>
+ <div class="row"><button class="main" onclick="am()">Aggiungi</button></div></div>
+ <div class="card"><b>Dati</b><div class="row"><button onclick="exp()">Esporta backup</button><button onclick="$('f').click()">Importa</button></div><input id="f" type="file" accept=".json" hidden onchange="imp(this)"></div>
+ <div class="meta" style="text-align:center">MonoDio · versione 2</div>`}
+function tz(i){const z=S.zl[i];S.zone=S.zone.includes(z)?S.zone.filter(x=>x!==z):[...S.zone,z];save();render()}
+function az(){const z=$("nz").value.trim();if(!z)return;if(!S.zl.includes(z))S.zl.push(z);if(!S.zone.includes(z))S.zone.push(z);save();render()}
+function al(){const u=$("lu").value.trim();if(!u)return;S.links.push({tipo:$("lt").value,nome:$("ln").value.trim()||"Gruppo",url:u});save();render()}
+function am(){const u=$("mu").value.trim();if(!u)return;S.manual.push({url:u,fonte:$("mf").value,prezzo:+$("mp").value||null,zona:$("mz").value.trim(),descrizione:$("md").value.trim(),pubblicato:new Date().toISOString(),manuale:true});save();tab="ann";S.cat=FS.includes($("mf").value)?"social":"portali";load()}
+function exp(){const b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="monodio-backup.json";a.click()}
+function imp(i){const r=new FileReader();r.onload=()=>{try{S=Object.assign({},D,JSON.parse(r.result));save();load()}catch(e){alert("File non valido")}};r.readAsText(i.files[0])}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+load();
+</script></body></html>
