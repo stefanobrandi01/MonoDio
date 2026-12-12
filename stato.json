@@ -1,1 +1,30 @@
-{"aggiornato":null,"fonti":[]}
+{
+ "aggiornato": "2026-12-12T15:52:12.685721+00:00",
+ "fonti": [
+  {
+   "nome": "Immobiliare.it",
+   "ok": false,
+   "n": 0,
+   "errore": "403 Client Error: Forbidden for url: https://www.immobiliare.it/affitto-case/milano/?criterio=rilevanza&tipologia=monolocale&prezzoMassimo=7"
+  },
+  {
+   "nome": "Idealista",
+   "ok": false,
+   "n": 0,
+   "errore": "403 Client Error: Forbidden for url: https://www.idealista.it/affitto-case/milano-milano/con-prezzo_700,monolocali/"
+  },
+  {
+   "nome": "Casa.it",
+   "ok": false,
+   "n": 0,
+   "errore": "403 Client Error: Forbidden for url: https://www.casa.it/affitto/residenziale/milano/monolocale?priceMax=700"
+  },
+  {
+   "nome": "Subito",
+   "ok": false,
+   "n": 0,
+   "errore": "403 Client Error: Forbidden for url: https://www.subito.it/annunci-lombardia/affitto/appartamenti/milano/milano/?ps=0&pe=700"
+  }
+ ],
+ "nuovi": 0
+}
