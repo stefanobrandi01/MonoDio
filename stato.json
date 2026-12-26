@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-26T11:35:32.987176+00:00",
+ "aggiornato": "2026-12-26T12:48:28.742301+00:00",
  "fonti": [
   {
    "nome": "Immobiliare.it",
@@ -17,7 +17,7 @@
    "nome": "Casa.it",
    "ok": false,
    "n": 0,
-   "errore": "Nessun annuncio riconosciuto (pagina cambiata o protetta)"
+   "errore": "403 Client Error: Forbidden for url: https://www.casa.it/affitto/residenziale/milano/monolocale?priceMax=700"
   },
   {
    "nome": "Subito",
